@@ -1,0 +1,51 @@
+###############################################################
+#
+#  MoveIt Pro PHYSICAL-hardware configuration for the SO-101 arm.
+#  Inherits from so101_base_config and swaps mock hardware for the real
+#  Feetech STS3215 bus servos via feetech_ros2_driver.
+#
+###############################################################
+
+based_on_package: "so101_base_config"
+
+hardware:
+  # Real hardware.
+  simulated: false
+  launch_control_node: True
+  launch_robot_state_publisher: True
+
+  robot_description:
+    # Physical URDF: same geometry as the base, but real Feetech ros2_control.
+    urdf:
+      package: "so101_hw"
+      path: "description/so101_hw.urdf.xacro"
+    # Reuse the base SRDF (identical kinematics / groups / collisions).
+    srdf:
+      package: "so101_base_config"
+      path: "config/moveit/so101.srdf"
+    urdf_params:
+      - hardware_type: "real"
+      # Device node of the SO-101 control board / USB-TTL adapter. Override to
+      # match the host (SO-101 board is often /dev/ttyACM0; a separate Waveshare
+      # bus adapter is usually /dev/ttyUSB0).
+      - usb_port: "/dev/ttyUSB0"
+      # joint_config_file is intentionally left at the URDF default ("") so the
+      # LeRobot EEPROM calibration is the source of truth. Only set it if you want
+      # to force per-servo overrides for this arm:
+      #   - joint_config_file: "$(find so101_hw)/config/follower_joints.yaml"
+
+# Same controllers as the base config (they claim the same interfaces whether the
+# hardware is mock or the real Feetech bus).
+ros2_control:
+  config:
+    package: "so101_base_config"
+    path: "config/control/so101.ros2_control.yaml"
+  controllers_active_at_startup:
+    - "joint_state_broadcaster"
+    - "joint_trajectory_admittance_controller"
+    - "gripper_controller"
+  controllers_inactive_at_startup:
+    - "joint_velocity_controller"
+    - "velocity_force_controller"
+  controllers_not_managed: []
+  controller_shared_topics: []
