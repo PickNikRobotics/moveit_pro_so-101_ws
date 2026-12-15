@@ -14,6 +14,8 @@ independent example world, copy and rename the configuration you need. Build
 this workspace separately from example_ws: both currently contain a package
 named `so101_sim`, and they must not share an overlay.
 
+The `picknik_boston_so101` branch tracks `main` until the Boston arm is reassembled and has no Boston-specific configuration.
+
 Main targets the 10.x schema and uses the current `moveit_pro_empty_ws`
 scaffolding. Existing `v8.3`, `v8.10` and `v9.4` branches are inherited
 historical scaffolding; they are **not supported SO-101 configurations**. Do
