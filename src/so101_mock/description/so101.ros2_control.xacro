@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!-- Modified by PickNik Inc., 2026: SO-101 10.x backend migration; see NOTICE.md. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Common interfaces; only the selected backend is instantiated. -->
+  <xacro:macro name="so101_ros2_control" params="name">
+    <xacro:property name="backend" value="$(arg hardware_interface)"/>
+    <xacro:if value="${backend not in ['mock', 'mujoco', 'real']}">
+      ${xacro.fatal('hardware_interface must be mock, mujoco, or real')}
+    </xacro:if>
+    <xacro:if value="${backend == 'real'}">
+      <!-- No bundled per-unit default: an absent file fails before bus access. -->
+      <xacro:property name="calibration" value="${xacro.load_yaml('$(arg calibration_file)')['joints']}"/>
+    </xacro:if>
+    <ros2_control name="${name}" type="system">
+      <hardware>
+        <xacro:if value="${backend == 'mock'}">
+          <plugin>mock_components/GenericSystem</plugin>
+        </xacro:if>
+        <xacro:if value="${backend == 'mujoco'}">
+          <plugin>picknik_mujoco_ros/MujocoSystem</plugin>
+          <param name="mujoco_model">$(arg mujoco_model)</param>
+          <param name="mujoco_model_package">$(arg mujoco_model_package)</param>
+          <param name="mujoco_keyframe">$(arg mujoco_keyframe)</param>
+          <param name="mujoco_viewer">$(arg mujoco_viewer)</param>
+          <param name="render_publish_rate">0</param>
+          <param name="tf_publish_rate">60</param>
+        </xacro:if>
+        <xacro:if value="${backend == 'real'}">
+          <plugin>feetech_ros2_driver/FeetechHardwareInterface</plugin>
+          <param name="usb_port">$(arg usb_port)</param>
+        </xacro:if>
+      </hardware>
+      <xacro:macro name="controlled_joint" params="joint_name lower upper initial:=0.0">
+        <joint name="${joint_name}">
+          <xacro:if value="${backend == 'real'}">
+            <param name="id">${calibration[joint_name]['id']}</param>
+            <param name="offset">${calibration[joint_name]['offset']}</param>
+            <xacro:if value="${'p_cofficient' in calibration[joint_name]}">
+              <param name="p_cofficient">${calibration[joint_name]['p_cofficient']}</param>
+            </xacro:if>
+            <xacro:if value="${'i_cofficient' in calibration[joint_name]}">
+              <param name="i_cofficient">${calibration[joint_name]['i_cofficient']}</param>
+            </xacro:if>
+            <xacro:if value="${'d_cofficient' in calibration[joint_name]}">
+              <param name="d_cofficient">${calibration[joint_name]['d_cofficient']}</param>
+            </xacro:if>
+          </xacro:if>
+          <command_interface name="position">
+            <param name="min">${lower}</param>
+            <param name="max">${upper}</param>
+          </command_interface>
+          <state_interface name="position">
+            <param name="initial_value">${initial}</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+        </joint>
+      </xacro:macro>
+      <xacro:unless value="${backend == 'mujoco'}">
+      <xacro:controlled_joint joint_name="shoulder_pan" lower="-1.91986" upper="1.91986"/>
+      <xacro:controlled_joint joint_name="shoulder_lift" lower="-1.74533" upper="1.74533" initial="0.6"/>
+      <xacro:controlled_joint joint_name="elbow_flex" lower="-1.69" upper="1.69" initial="-1.0"/>
+      <xacro:controlled_joint joint_name="wrist_flex" lower="-1.65806" upper="1.65806" initial="-0.6"/>
+      <xacro:controlled_joint joint_name="wrist_roll" lower="-2.74385" upper="2.84121"/>
+      <xacro:controlled_joint joint_name="gripper" lower="-0.174533" upper="1.74533"/>
+      </xacro:unless>
+    </ros2_control>
+  </xacro:macro>
+</robot>

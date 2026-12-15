@@ -1,66 +1,97 @@
-# MoveIt Pro workspace for the SO-101 arm
+# SO-101 workspace for MoveIt Pro
 
-MoveIt Pro configuration for the **SO-101** (LeRobot) 5-DOF arm with a parallel-jaw
-gripper, driven by Feetech STS3215 smart serial-bus servos. Built on
-[MoveIt Pro](https://picknik.ai/moveit-pro/) 9.4.1 (ROS 2 Jazzy).
+This vendor workspace supports **MoveIt Pro 10.x on ROS 2 Jazzy**. It models
+one stock SO-101 follower arm with its supplied jaw.
 
-## Config packages
+| Config | Parent | Backend |
+| --- | --- | --- |
+| `so101_mock` | none | ros2_control `GenericSystem`, no devices |
+| `so101_sim` | `so101_mock` | MuJoCo, six position actuators |
+| `so101_hw` | `so101_sim` | Feetech STS3215 serial bus |
 
-| Package | Type | Hardware |
-|---|---|---|
-| `so101_base_config` | Base / mock | `mock_components/GenericSystem` — no physics, commands echo back as state |
-| *(planned)* physical config | Real hardware | Feetech STS3215 bus via `feetech_ros2_driver`, over a USB-TTL adapter |
+These are the workspace's own backend variations. For another robot or an
+independent example world, copy and rename the configuration you need. Build
+this workspace separately from example_ws: both currently contain a package
+named `so101_sim`, and they must not share an overlay.
 
-The base config is the foundation; the physical config will inherit from it via
-`based_on_package` and swap the mock hardware interface for the real Feetech driver.
+Main targets the 10.x schema and uses the current `moveit_pro_empty_ws`
+scaffolding. Existing `v8.3`, `v8.10` and `v9.4` branches are inherited
+historical scaffolding; they are **not supported SO-101 configurations**. Do
+not use those branches for this robot.
 
-## Robot description
-
-The URDF, meshes, and end-effector xacros come from the upstream
-[`so101-ros-physical-ai`](https://github.com/legalaspro/so101-ros-physical-ai)
-project. Its `so101_description` package is vendored here (tracked, meshes via
-git-LFS) at `src/so101_description/`. We build the **follower** variant (the
-actuated arm).
-
-The MoveIt Pro wrapper (`src/so101_base_config/description/so101.urdf.xacro`) adds
-the `world` TF root, a `grasp_link` tool-center-point frame, and a ros2_control
-block.
-
-## Setup
+## Clone and build
 
 ```bash
-# Clone (git-LFS is required for the mesh files)
-git clone https://github.com/PickNikRobotics/moveit_pro_so-101_ws.git
+git clone --recurse-submodules https://github.com/PickNikRobotics/moveit_pro_so-101_ws.git
 cd moveit_pro_so-101_ws
-
-# Point MoveIt Pro at this workspace and the base config
-moveit_pro configure -w "$(pwd)" -c so101_base_config
-
-# Build and run
-moveit_pro build
-moveit_pro run
+git lfs pull
+git submodule foreach --recursive 'git lfs pull'
+mkdir -p calibration
 ```
 
-Then open the web UI at http://localhost.
+In an installed MoveIt Pro 10.x environment, select this workspace and
+`so101_mock` with `moveit_pro configure`, then run `moveit_pro build` and
+`moveit_pro run`. Select `so101_sim` to exercise the physics backend. The Home,
+Ready, Open Gripper and Close Gripper Objectives provide basic motion checks.
+The arm has five arm DOFs; full six-axis Cartesian jog is not generally
+reachable. Joint jog is the primary manual motion interface.
 
-> This config targets ROS 2 Jazzy. Ensure `MOVEIT_ROS_DISTRO: jazzy` is set in
-> `~/.config/moveit_pro/moveit_pro_config.9.yaml`.
+The MuJoCo model shares the exact stock link frames, inertials, joint axes and
+visual meshes with the URDF. Contacts use coarse convex box proxies. It is a
+minimal free-space backend example; grasp/contact fidelity is not qualified.
+The simulator starts at the generic Home pose and has no cameras or separate
+simulator launch process. Its MuJoCo loop uses wall time because it does not
+publish `/clock`. Selecting the hardware backend does not leave a simulator
+process, simulated sensors or controllers running underneath it.
 
-## Basic motion test
+## Pinned source dependencies
 
-From the web UI, run the **Move to Home** or **Move to Ready** objective, or from
-a shell:
+Both repositories are retained whole as HTTPS submodules under
+`src/external_dependencies`; gitlinks pin the exact commits. Do not replace
+them with selective source copies or update them implicitly during a build.
+
+- `PickNikRobotics/feetech_ros2_driver`, branch `picknik/so101`, commit
+  `aa9745cec6ff18628e83d60151c71f923737504c` (based on upstream 0.2.2,
+  `e424839f0fb23cc0b0ade8d6e5ea166e30811356`). This carries the existing
+  PickNik torque lifecycle, status checks, bounded writes and EEPROM fixes.
+- `legalaspro/so101-ros-physical-ai`, commit
+  `58318c905a2c61289fa907de85cb8473322fbe68`; only its unchanged
+  `so101_description` package is built.
+
+The description repository also contains applications and its own nested
+Feetech driver. Those are retained as upstream source but are not dependencies
+of this configuration. `colcon-defaults.yaml` explicitly selects source paths
+for build/test/list, and `scripts/validate_workspace.sh dependencies` scopes
+rosdep to the same paths for the Dockerfile and CI. A bare
+`rosdep install --from-paths src` or a custom recursive colcon command would
+discover unrelated applications and a duplicate driver. Use the script for
+rosdep and the checked-in colcon defaults for builds. The selected PickNik
+driver shadows an installed apt binary, with an explicit colcon
+`allow-overriding` entry.
+
+## Hardware setup
+
+Use the hardware instructions in [src/so101_hw/README.md](src/so101_hw/README.md)
+for adapter access, calibration, startup and torque semantics. Starting
+`so101_hw` can enable torque and move the arm; first bring-up requires a
+supported arm and clear travel. Main deliberately ships no per-unit
+calibration default.
+
+## Validation and licensing
+
+After sourcing the MoveIt Pro overlay in a container:
 
 ```bash
-ros2 action send_goal --feedback /do_objective \
-  moveit_studio_sdk_msgs/action/DoObjectiveSequence \
-  "{objective_name: 'Move to Home'}"
+bash scripts/validate_workspace.sh dependencies
+bash scripts/validate_workspace.sh
 ```
 
-Gripper: run the **Open Gripper** / **Close Gripper** objectives.
+Tests cover backend expansion and 10.x merged configuration, missing
+calibration refusal, calibration retry CLI behavior, model regeneration,
+URDF/MJCF frame agreement and bounded simulation motion. They access no serial
+ports. Check physical calibration and motion on your own installation.
 
-## Stop
-
-```bash
-moveit_pro down
-```
+Repository scaffolding and new code use BSD-3-Clause. The stock configuration
+and generated robot description also carry Apache-2.0; package manifests,
+LICENSE files and NOTICE files identify the applicable sources and revisions.
+Unchanged whole submodules retain their own licenses.

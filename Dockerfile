@@ -6,7 +6,7 @@
 #
 
 # Specify the MoveIt Pro release to build on top of.
-ARG MOVEIT_PRO_BASE_IMAGE=picknikciuser/moveit-studio:${MOVEIT_DOCKER_TAG:-main}-${MOVEIT_ROS_DISTRO:-jazzy}
+ARG MOVEIT_PRO_BASE_IMAGE=picknikciuser/moveit-pro:${MOVEIT_DOCKER_TAG:-main}-${MOVEIT_ROS_DISTRO:-jazzy}
 ARG USERNAME=moveit-pro-user
 ARG USER_UID=1000
 ARG USER_GID=1000
@@ -66,11 +66,11 @@ RUN groupadd realtime && \
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     --mount=type=bind,target=${USER_WS}/src,source=./src \
+    --mount=type=bind,target=${USER_WS}/scripts,source=./scripts \
+    --mount=type=bind,target=${USER_WS}/colcon-defaults.yaml,source=./colcon-defaults.yaml \
     . /opt/overlay_ws/install/setup.sh && \
     apt-get update && \
-    rosdep install -q -y \
-      --from-paths src \
-      --ignore-src
+    bash scripts/validate_workspace.sh dependencies
 
 # Set up colcon defaults for the new user
 USER ${USERNAME}

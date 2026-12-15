@@ -6,24 +6,50 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'The tag of the image to use for the container'
+        description: The MoveIt Pro 10.x Jazzy image tag
         required: false
-        default: ''
-  # Run every 6 hours Mon-Fri
+        default: main
   schedule:
     - cron: "0 */6 * * 1-5"
 
+permissions:
+  contents: read
+
 jobs:
+  # Keep empty_ws's integration job, but scope dependency discovery as well as
+  # colcon: the whole description repository includes unrelated applications
+  # and a different nested Feetech driver that this workspace must not build.
   integration-test-in-studio-container:
-    uses: PickNikRobotics/moveit_pro_ci/.github/workflows/workspace_integration_test.yaml@a0e3b30c9aa8f8f82f95c91e5a34989d01caa046 # v0.9.0
-    permissions:
-      contents: read
-    with:
-      image_tag: ${{ github.event.inputs.image_tag || 'main' }}
-      ros_distros: '["jazzy"]'
-      colcon_test_args: "--executor sequential"
-    secrets:
-      moveit_license_key: ${{ secrets.MOVEIT_PRO_LICENSE_KEY }}
+    runs-on: studio_16_core_runner
+    container:
+      image: picknikciuser/moveit-pro:${{ inputs.image_tag || 'main' }}-jazzy
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: recursive
+          lfs: true
+      - name: Install selected workspace dependencies
+        shell: bash
+        run: |
+          source /opt/overlay_ws/install/setup.bash
+          apt-get update
+          rosdep update
+          bash scripts/validate_workspace.sh dependencies
+      - name: Install colcon mixins
+        shell: bash
+        run: |
+          colcon mixin add default https://raw.githubusercontent.com/colcon/colcon-mixin-repository/master/index.yaml
+          colcon mixin update
+      - name: Build and test selected workspace packages
+        shell: bash
+        run: |
+          source /opt/overlay_ws/install/setup.bash
+          bash scripts/validate_workspace.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-jazzy
+          path: build/*/test_results/
 
   ensure-no-ssh-in-gitmodules:
     name: Ensure no SSH URLs in .gitmodules

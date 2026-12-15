@@ -10,16 +10,16 @@ services:
   base: {}
 
   # Starts the MoveIt Pro Agent and the Bridge between the Agent and the Web UI.
-  agent_bridge: {}
+  runtime:
+    volumes:
+      - /dev:/dev
+      - ${MOVEIT_HOST_USER_WORKSPACE}/calibration:/so101_calibration:ro
 
   # Starts the robot drivers.
   drivers:
     volumes:
       # Allow access to host hardware e.g. RealSense cameras
       - /dev:/dev
-
-  # Starts the web UI frontend.
-  web_ui: {}
 
   # Developer specific configuration when running `moveit_pro dev`.
   dev:

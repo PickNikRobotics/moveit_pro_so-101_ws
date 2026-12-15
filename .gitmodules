@@ -1,0 +1,7 @@
+[submodule "src/external_dependencies/feetech_ros2_driver"]
+	path = src/external_dependencies/feetech_ros2_driver
+	url = https://github.com/PickNikRobotics/feetech_ros2_driver.git
+	branch = picknik/so101
+[submodule "src/external_dependencies/so101-ros-physical-ai"]
+	path = src/external_dependencies/so101-ros-physical-ai
+	url = https://github.com/legalaspro/so101-ros-physical-ai.git

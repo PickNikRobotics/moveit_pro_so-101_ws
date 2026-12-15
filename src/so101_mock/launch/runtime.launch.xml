@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<!-- Modified by PickNik Inc., 2026: SO-101 10.x backend migration; see NOTICE.md. -->
+<launch>
+  <include
+    file="$(find-pkg-share moveit_studio_agent)/launch/runtime_services.launch.xml"
+  />
+</launch>
