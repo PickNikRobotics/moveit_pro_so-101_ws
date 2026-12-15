@@ -1,19 +1,26 @@
-# Contains colcon default settings for user overlay containers.
+# Whole upstream repositories are retained; build only the packages used here.
 build:
-  # Enable this for bidirectional syncing from the UI
   symlink-install: true
   mixin:
-    # Enable ccache support
-    - ccache
-    # Multithreaded linker to speed up linking step during compilation
-    - lld
-    - compile-commands
-    # Debug info and build testing for dev workflows
-    - rel-with-deb-info
-    - build-testing-on
-    - coverage-gcc
-    - coverage-pytest
+  - ccache
+  - lld
+  - compile-commands
+  - rel-with-deb-info
+  - build-testing-on
+  - coverage-gcc
+  - coverage-pytest
+  base-paths: &id001
+  - src/so101_mock
+  - src/so101_sim
+  - src/so101_hw
+  - src/external_dependencies/feetech_ros2_driver
+  - src/external_dependencies/so101-ros-physical-ai/so101_description
+  allow-overriding:
+  - feetech_ros2_driver
 test:
   event-handlers:
-    - console_direct+
-    - desktop_notification+
+  - console_direct+
+  - desktop_notification+
+  base-paths: *id001
+list:
+  base-paths: *id001

@@ -1,0 +1,5 @@
+# Modified by PickNik Inc., 2026: SO-101 10.x backend migration; see NOTICE.md.
+# Planning groups to use in JointJog, and their corresponding JVC controllers.
+# The number of elements in `planning_groups` and `controllers` must match.
+planning_groups: ['manipulator']
+controllers: ['joint_velocity_controller']

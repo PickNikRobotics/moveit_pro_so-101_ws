@@ -1,0 +1,6 @@
+# Modified by PickNik Inc., 2026: SO-101 10.x backend migration; see NOTICE.md.
+manipulator:
+  kinematics_solver: pose_ik_plugin/PoseIKPlugin
+  target_tolerance: 0.001
+  solve_mode: "optimize_distance"
+  optimization_timeout: 0.005
