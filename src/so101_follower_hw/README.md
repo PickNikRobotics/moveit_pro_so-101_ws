@@ -1,6 +1,6 @@
 # SO-101 physical backend (MoveIt Pro 10.x)
 
-`so101_hw` inherits common stock geometry and controllers through `so101_sim`.
+`so101_follower_hw` inherits common stock geometry and controllers through `so101_follower_sim`.
 The physical plugin is the pinned PickNik Feetech fork, not the differently
 configured driver nested inside the description repository. It streams
 position commands and reports position/velocity. No force sensing or effort
@@ -22,7 +22,7 @@ source revision is shown in the helper's docstring. Use that Python
 environment:
 
 ```bash
-python3 src/so101_hw/script/calibrate_so101.py follower \
+python3 src/so101_follower_hw/script/calibrate_so101.py follower \
   --port /dev/so101_follower --id my_follower
 ```
 
@@ -33,56 +33,23 @@ CLI without the wrapper. This shim is separate from the driver's three-attempt
 write retries. It is tied to the documented LeRobot interface and must be
 rechecked when changing LeRobot versions. Offline tests exercise the wrapper.
 
-Hold all arm joints at their mechanical/URDF zero when homing. The stock
-jaw's URDF zero is near closed, rather than halfway open. Calibration writes
-homing offsets into the servos' EEPROM and produces LeRobot JSON under
-`~/.cache/huggingface/lerobot/calibration/`. Do not substitute a different
-arm's measurements or apply the EEPROM homing offset twice.
+Hold the homing pose at LeRobot's homing prompt, not during the range-of-motion sweep that follows it: every arm joint at the middle of its range of motion, `wrist_roll` centered/neutral, and the gripper fully closed (jaws touching, not squeezed). LeRobot's prompt says to move the arm to the middle of its range; the gripper is the exception, because the URDF's gripper zero is the closed end of travel. The helper prints the same pose before it starts LeRobot. Calibration writes homing offsets into the servos' EEPROM and produces LeRobot JSON under `~/.cache/huggingface/lerobot/calibration/`. Do not substitute a different arm's measurements or apply the EEPROM homing offset twice.
 
-Create an external `calibration/follower.yaml` in this workspace. It is
-ignored by git and mounted read-only at `/so101_calibration/follower.yaml`.
-For each of `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`,
-`wrist_roll` and `gripper`, supply a `joints` entry with `id` and `offset`:
+After LeRobot EEPROM homing, the stock follower uses IDs 1 through 6 in joint order and an offset of 2048 for every joint. `config/calibration/follower.yaml` contains those values and is selected by default, so a stock arm needs no workspace-local calibration file. The default assumes LeRobot EEPROM homing was completed on this arm before use; without it, reported joint states and planned motion are wrong and no error is raised. With correctly calibrated EEPROM homing, the raw tick at URDF zero is normally 2048. The driver's zero is `reported_rad = (raw_tick - offset) * 2*pi/4096`.
 
-```yaml
-joints:
-  shoulder_pan:
-    id: 1
-    offset: 2048
-    # Optional EEPROM gains; spelling matches upstream's parameter names.
-    # p_cofficient: 32
-```
-
-This is one entry illustrating the schema, not a complete arm calibration.
-Assign each actual servo ID. With correctly calibrated EEPROM homing, the raw
-tick at URDF zero is normally 2048. The driver's zero is
-`reported_rad = (raw_tick - offset) * 2*pi/4096`. Only when EEPROM homing was
-not applied does the external offset incorporate that correction. Verify
-every joint against its physical zero. Optional `p_cofficient`,
-`i_cofficient`, `d_cofficient` entries set EEPROM gains; omitted entries leave
-stored gains unchanged. LeRobot calibration may write P=16; the STS3215
-factory P=32 may track a loaded arm differently. Select gains deliberately.
-
-In `src/so101_hw/config/config.yaml`, set the `calibration_file` URDF parameter
-to `/so101_calibration/follower.yaml`. The default empty value causes URDF
-expansion to fail before any hardware plugin is instantiated. The serial
-port and calibration path can be changed for another unit. Files used by the
-runtime must use paths visible inside that container.
+If an arm needs different values, you can override the default with an external file. Create `calibration/follower.yaml` in this workspace's `calibration/` directory (created by `mkdir -p calibration` during setup); it is ignored by git and mounted read-only at `/so101_calibration/follower.yaml` in both Runtime and driver containers. Set `calibration_file` in `src/so101_follower_hw/config/config.yaml` to `/so101_calibration/follower.yaml`. The file needs a `joints` entry for every joint with its `id` and `offset`; optional `p_cofficient`, `i_cofficient`, and `d_cofficient` entries set EEPROM gains. Omitted gains leave stored values unchanged. LeRobot calibration may write P=16; the STS3215 factory P=32 may track a loaded arm differently. Select gains deliberately. Files used by the Runtime must use paths visible inside that container.
 
 ## First state, first motion and stop
 
 1. With power off, secure the base, clear travel and support the arm in a
    known pose. Check servo IDs, cable order and power ratings.
-2. Select this workspace and `so101_hw` in `moveit_pro configure`, build,
+2. Select this workspace and `so101_follower_hw` in `moveit_pro configure`, build,
    then start. Configuration releases torque; activation reads the current
    joints, seeds hold commands from that measurement, and enables torque on
    commanded joints. Starting the stack therefore arms the follower.
-3. Inspect `/joint_states` for all six finite positions in plausible ranges.
-   Before any planned motion, confirm each joint's reported direction and
-   zero match the model. With the arm supported at URDF zero, Verify
-   Calibration reports fresh per-joint tick errors; correct the external
-   offset by `offset += error_ticks`, then restart and recheck.
-4. Begin with a small joint-space move, then a small jaw move. Check tracking
+3. Inspect `/joint_states` for all six finite positions in plausible ranges. Before any planned motion, confirm each joint's reported direction and zero match the model.
+4. Optionally, after LeRobot calibration, run Verify Calibration as a recommended check; it is not required before motion. Hold the arm at its URDF-zero pose. The check reports per-joint tick errors. With the stock default, re-home the arm or use an external override; in an override, correct the offset by `offset += error_ticks`, then restart and recheck.
+5. Begin with a small joint-space move, then a small jaw move. Check tracking
    and stop behavior before using generic Home/Ready waypoints. Those are
    demonstration poses, not measured safe poses for your installation.
 

@@ -8,7 +8,7 @@
       ${xacro.fatal('hardware_interface must be mock, mujoco, or real')}
     </xacro:if>
     <xacro:if value="${backend == 'real'}">
-      <!-- No bundled per-unit default: an absent file fails before bus access. -->
+      <!-- The hardware config supplies the packaged stock calibration or an operator override. -->
       <xacro:property name="calibration" value="${xacro.load_yaml('$(arg calibration_file)')['joints']}"/>
     </xacro:if>
     <ros2_control name="${name}" type="system">

@@ -5,10 +5,10 @@ hardware:
   launch_robot_state_publisher: true
   robot_description:
     urdf:
-      package: so101_mock
+      package: so101_follower_mock
       path: description/so101.urdf.xacro
     srdf:
-      package: so101_mock
+      package: so101_follower_mock
       path: config/moveit/so101.srdf
     urdf_params:
     - hardware_interface: mock
@@ -17,19 +17,19 @@ ros_global_params:
 moveit_params:
   joint_group_name: manipulator
   kinematics:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/moveit/kinematics.yaml
   sensors_3d:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/moveit/sensors_3d.yaml
   joint_limits:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/moveit/joint_limits.yaml
   pose_jog:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/moveit/pose_jog.yaml
   joint_jog:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/moveit/joint_jog.yaml
   publish:
     planning_scene: true
@@ -43,7 +43,7 @@ moveit_params:
     allowed_start_tolerance: 0.01
 ros2_control:
   config:
-    package: so101_mock
+    package: so101_follower_mock
     path: config/control/so101.ros2_control.yaml
   controllers_active_at_startup:
   - joint_state_broadcaster
@@ -72,11 +72,11 @@ objectives:
       package_name: moveit_pro_objectives
       relative_path: objectives/perception
     so101_objectives:
-      package_name: so101_mock
+      package_name: so101_follower_mock
       relative_path: objectives
   waypoints_file:
-    package_name: so101_mock
+    package_name: so101_follower_mock
     relative_path: waypoints/waypoints.yaml
 runtime_launch_file:
-  package: so101_mock
+  package: so101_follower_mock
   path: launch/runtime.launch.xml

@@ -5,14 +5,14 @@ one stock SO-101 follower arm with its supplied jaw.
 
 | Config | Parent | Backend |
 | --- | --- | --- |
-| `so101_mock` | none | ros2_control `GenericSystem`, no devices |
-| `so101_sim` | `so101_mock` | MuJoCo, six position actuators |
-| `so101_hw` | `so101_sim` | Feetech STS3215 serial bus |
+| `so101_follower_mock` | none | ros2_control `GenericSystem`, no devices |
+| `so101_follower_sim` | `so101_follower_mock` | MuJoCo, six position actuators |
+| `so101_follower_hw` | `so101_follower_sim` | Feetech STS3215 serial bus |
 
 These are the workspace's own backend variations. For another robot or an
-independent example world, copy and rename the configuration you need. Build
-this workspace separately from example_ws: both currently contain a package
-named `so101_sim`, and they must not share an overlay.
+independent example world, copy and rename the configuration you need. Their
+`so101_follower_*` names avoid collisions with the separate SO-101 simulation
+package in moveit_pro_example_ws.
 
 Main targets the 10.x schema and uses the current `moveit_pro_empty_ws`
 scaffolding. Existing `v8.3`, `v8.10` and `v9.4` branches are inherited
@@ -29,9 +29,11 @@ git submodule foreach --recursive 'git lfs pull'
 mkdir -p calibration
 ```
 
+`calibration/` holds optional per-unit calibration overrides. The MoveIt Pro Runtime and driver container mount it read-only, so create it before the first run to keep Docker from creating it as root.
+
 In an installed MoveIt Pro 10.x environment, select this workspace and
-`so101_mock` with `moveit_pro configure`, then run `moveit_pro build` and
-`moveit_pro run`. Select `so101_sim` to exercise the physics backend. The Home,
+`so101_follower_mock` with `moveit_pro configure`, then run `moveit_pro build` and
+`moveit_pro run`. Select `so101_follower_sim` to exercise the physics backend. The Home,
 Ready, Open Gripper and Close Gripper Objectives provide basic motion checks.
 The arm has five arm DOFs; full six-axis Cartesian jog is not generally
 reachable. Joint jog is the primary manual motion interface.
@@ -71,11 +73,10 @@ driver shadows an installed apt binary, with an explicit colcon
 
 ## Hardware setup
 
-Use the hardware instructions in [src/so101_hw/README.md](src/so101_hw/README.md)
+Use the hardware instructions in [src/so101_follower_hw/README.md](src/so101_follower_hw/README.md)
 for adapter access, calibration, startup and torque semantics. Starting
-`so101_hw` can enable torque and move the arm; first bring-up requires a
-supported arm and clear travel. Main deliberately ships no per-unit
-calibration default.
+`so101_follower_hw` can enable torque and move the arm; first bring-up requires a
+supported arm and clear travel. Main ships the stock follower calibration and selects it by default. That default assumes LeRobot EEPROM homing was completed on the arm before use; override it only when an arm needs different values.
 
 ## Validation and licensing
 
@@ -86,8 +87,7 @@ bash scripts/validate_workspace.sh dependencies
 bash scripts/validate_workspace.sh
 ```
 
-Tests cover backend expansion and 10.x merged configuration, missing
-calibration refusal, calibration retry CLI behavior, model regeneration,
+Tests cover backend expansion and 10.x merged configuration, packaged stock calibration expansion, explicit empty-calibration refusal, calibration retry CLI behavior, model regeneration,
 URDF/MJCF frame agreement and bounded simulation motion. They access no serial
 ports. Check physical calibration and motion on your own installation.
 

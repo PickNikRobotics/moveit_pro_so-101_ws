@@ -5,4 +5,4 @@ log/
 __pycache__/
 
 # Per-unit calibration belongs to the operator, not the vendor configuration.
-calibration/
+/calibration/

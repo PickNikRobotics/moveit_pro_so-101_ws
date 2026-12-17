@@ -1,10 +1,10 @@
-based_on_package: so101_mock
+based_on_package: so101_follower_mock
 hardware:
   robot_description:
     urdf_params:
     - hardware_interface: mujoco
     - mujoco_model: description/scene.xml
-    - mujoco_model_package: so101_sim
+    - mujoco_model_package: so101_follower_sim
     - mujoco_keyframe: home
     - mujoco_viewer: false
 # The MuJoCo hardware loop advances on wall time and does not publish /clock.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(so101_sim)
+project(so101_follower_sim)
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY config description DESTINATION share/${PROJECT_NAME})
 install(FILES LICENSE NOTICE.md DESTINATION share/${PROJECT_NAME})

@@ -1,21 +1,23 @@
-# calibration_file must be an absolute path mounted inside the runtime container.
-based_on_package: so101_sim
+# A FileLocation resolves the packaged stock calibration inside the Runtime container.
+based_on_package: so101_follower_sim
 hardware:
   robot_description:
     urdf_params:
     - hardware_interface: real
     - usb_port: /dev/so101_follower
-    - calibration_file: ''
+    - calibration_file:
+        package: so101_follower_hw
+        path: config/calibration/follower.yaml
     - mujoco_model_package: ""
     - mujoco_model: ''
     - mujoco_viewer: false
 ros_global_params:
   use_sim_time: false
 runtime_launch_file:
-  package: so101_hw
+  package: so101_follower_hw
   path: launch/runtime.launch.xml
 objectives:
   objective_library_paths:
     so101_hardware_objectives:
-      package_name: so101_hw
+      package_name: so101_follower_hw
       relative_path: objectives

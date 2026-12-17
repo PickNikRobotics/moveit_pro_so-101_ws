@@ -1,0 +1,20 @@
+# Stock SO-101 follower IDs after LeRobot EEPROM homing.
+joints:
+  shoulder_pan:
+    id: 1
+    offset: 2048
+  shoulder_lift:
+    id: 2
+    offset: 2048
+  elbow_flex:
+    id: 3
+    offset: 2048
+  wrist_flex:
+    id: 4
+    offset: 2048
+  wrist_roll:
+    id: 5
+    offset: 2048
+  gripper:
+    id: 6
+    offset: 2048

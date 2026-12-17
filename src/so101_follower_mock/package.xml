@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Modified by PickNik Inc., 2026: SO-101 10.x backend migration; see NOTICE.md. -->
 <package format="3">
-  <name>so101_mock</name>
+  <name>so101_follower_mock</name>
   <version>10.3.0</version>
 
   <description>
