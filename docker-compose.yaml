@@ -20,6 +20,7 @@ services:
     volumes:
       # Allow access to host hardware e.g. RealSense cameras
       - /dev:/dev
+      - ${MOVEIT_HOST_USER_WORKSPACE}/calibration:/so101_calibration:ro
 
   # Developer specific configuration when running `moveit_pro dev`.
   dev:

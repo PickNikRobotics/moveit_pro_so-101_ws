@@ -7,7 +7,7 @@ proxies, not convex hulls of concave jaw meshes. This model supports backend
 bring-up and free-space motion, not contact/grasp qualification.
 
 Usage after building and sourcing this workspace:
-  xacro $(ros2 pkg prefix so101_mock)/share/so101_mock/description/so101.urdf.xacro > /tmp/so101.urdf
+  xacro $(ros2 pkg prefix so101_follower_mock)/share/so101_follower_mock/description/so101.urdf.xacro > /tmp/so101.urdf
   python3 generate_scene.py /tmp/so101.urdf scene.xml
 """
 

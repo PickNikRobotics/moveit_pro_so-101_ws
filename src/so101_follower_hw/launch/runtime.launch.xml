@@ -1,8 +1,10 @@
 <?xml version="1.0" ?>
 <launch>
-  <include file="$(find-pkg-share so101_mock)/launch/runtime.launch.xml" />
+  <include
+    file="$(find-pkg-share so101_follower_mock)/launch/runtime.launch.xml"
+  />
   <node
-    pkg="so101_hw"
+    pkg="so101_follower_hw"
     exec="verify_calibration.py"
     name="verify_calibration"
     output="both"

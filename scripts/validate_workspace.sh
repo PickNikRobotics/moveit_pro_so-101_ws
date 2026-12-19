@@ -12,5 +12,5 @@ colcon build --event-handlers console_direct+
 set +u
 source install/setup.bash
 set -u
-colcon test --packages-select so101_mock so101_sim so101_hw --event-handlers console_direct+
+colcon test --packages-select so101_follower_mock so101_follower_sim so101_follower_hw --event-handlers console_direct+
 colcon test-result --verbose

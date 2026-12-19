@@ -1,6 +1,6 @@
 # SO-101 simulation provenance
 
-`description/scene.xml` is generated from the expanded `so101_mock` URDF using
+`description/scene.xml` is generated from the expanded `so101_follower_mock` URDF using
 `script/generate_scene.py`. It derives robot geometry references, kinematics
 and inertials from `legalaspro/so101-ros-physical-ai` at
 `58318c905a2c61289fa907de85cb8473322fbe68` (Apache-2.0, unchanged text in

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(so101_hw)
+project(so101_follower_hw)
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY config launch objectives DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS script/calibrate_so101.py script/verify_calibration.py DESTINATION lib/${PROJECT_NAME})
