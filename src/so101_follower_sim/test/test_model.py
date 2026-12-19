@@ -26,11 +26,14 @@ def rpy_matrix(rpy):
 
 
 def model_and_urdf(tmp_path):
-    mock_share = Path(get_package_share_directory("so101_mock"))
+    mock_share = Path(get_package_share_directory("so101_follower_mock"))
     xml = xacro.process_file(str(mock_share / "description/so101.urdf.xacro")).toxml()
     urdf = tmp_path / "stock.urdf"
     urdf.write_text(xml)
-    scene = Path(get_package_share_directory("so101_sim")) / "description/scene.xml"
+    scene = (
+        Path(get_package_share_directory("so101_follower_sim"))
+        / "description/scene.xml"
+    )
     # Regeneration must remain deterministic and preserve upstream mesh URIs.
     generated = tmp_path / "scene.xml"
     generate(urdf).write(generated, encoding="utf-8", xml_declaration=True)

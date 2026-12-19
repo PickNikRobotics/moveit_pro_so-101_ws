@@ -68,7 +68,7 @@ CALIBRATION_DIR = Path.home() / ".cache" / "huggingface" / "lerobot" / "calibrat
 # LeRobot's MotorsBus._write/_sync_write take num_retry but the CLI never sets
 # it. This shim monkeypatches both to floor num_retry at N before running the
 # stock CLI unmodified otherwise; see the "Adapter and calibration" section of
-# src/so101_hw/README.md.
+# src/so101_follower_hw/README.md.
 BUS_WRITE_RETRY_SHIM = """
 import sys
 import lerobot.motors.motors_bus as _mb
@@ -106,15 +106,18 @@ ARMS = {
 }
 
 HOMING_POSE_MESSAGE = """
-Hold the arm at its homing pose, then press Enter:
-  - every joint at the mid-point of its range of motion
-  - wrist_roll centered/neutral (LeRobot's own range-of-motion sweep, which
-    runs after homing, does not move wrist_roll, so there is no separate
-    check for it here)
-  - gripper NEAR-CLOSED - NOT the "roughly half-open" pose LeRobot's own
-    prompt suggests. This URDF's gripper zero is the near-closed end of
-    travel; homing with the jaw half open puts every gripper command about
-    512 ticks off.
+*** GRIPPER FULLY CLOSED (jaws touching, not squeezed) ***
+LeRobot's homing prompt says to move the arm to the middle of its range of
+motion. The gripper is the exception: keep it fully closed. This URDF's
+gripper zero is the closed end of travel; homing with the jaw open makes the
+closed jaw read below the gripper's lower joint limit.
+
+At LeRobot's homing prompt, hold this pose, then press Enter:
+  - gripper fully closed (jaws touching, not squeezed)
+  - every arm joint at the middle of its range of motion
+  - wrist_roll centered/neutral
+After homing, LeRobot asks you to move all joints except wrist_roll through
+their full ranges; the pose above applies only to the homing prompt.
 """
 
 
@@ -174,7 +177,7 @@ def run_calibration(arm, port, calibration_id, bus_write_retries=5):
             f"lerobot_calibrate exited with status {error.returncode}. If it "
             "reported 'motor not found', check the bus power supply first: its "
             "voltage must match the servos (see the 'Adapter and calibration' "
-            "section of src/so101_hw/README.md)."
+            "section of src/so101_follower_hw/README.md)."
         ) from error
     except KeyboardInterrupt:
         raise SystemExit("calibration interrupted before completing.") from None

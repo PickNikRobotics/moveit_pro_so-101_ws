@@ -37,8 +37,10 @@ mid-travel; gripper NEAR-CLOSED, which is URDF zero for this gripper) - see the
 subtracting ``offset`` in ``read()``). Held at URDF zero, the reported angle
 *is* the offset error in radians, so converting it back to ticks
 (``* 4096/(2*pi)``) gives exactly how far each motor's ``offset`` in
-your external calibration YAML is wrong - the same correction the
-hardware README's first-state step applies.
+the selected calibration YAML is wrong - the same correction the
+hardware README's first-state step applies. The packaged stock default
+assumes LeRobot EEPROM homing; correct errors by re-homing or by applying
+the correction in an external override file, not the packaged file.
 """
 
 import math
@@ -72,7 +74,9 @@ def order_like(names, positions):
 STS_TICKS_PER_REV = 4096
 
 CORRECTION_RECIPE = (
-    "Correct your external calibration YAML: offset += error_ticks "
+    "With the packaged stock calibration, errors mean LeRobot EEPROM homing "
+    "was not applied correctly: re-home the arm, or use an external override "
+    "calibration YAML. In an external override: offset += error_ticks "
     "(round to a whole tick). Raising offset lowers the reported angle."
 )
 

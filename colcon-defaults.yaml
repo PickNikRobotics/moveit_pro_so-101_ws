@@ -10,9 +10,9 @@ build:
   - coverage-gcc
   - coverage-pytest
   base-paths: &id001
-  - src/so101_mock
-  - src/so101_sim
-  - src/so101_hw
+  - src/so101_follower_mock
+  - src/so101_follower_sim
+  - src/so101_follower_hw
   - src/external_dependencies/feetech_ros2_driver
   - src/external_dependencies/so101-ros-physical-ai/so101_description
   allow-overriding:
