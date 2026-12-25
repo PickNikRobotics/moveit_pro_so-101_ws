@@ -117,7 +117,10 @@ def test_hardware_default_calibration_expands_robot_description() -> None:
     assert set(joints) == set(expected_ids)
     for name, servo_id in expected_ids.items():
         assert joints[name].findtext("param[@name='id']") == str(servo_id)
-        assert joints[name].findtext("param[@name='offset']") == "2048"
+        # The driver ignores `offset`; homing lives in servo EEPROM.
+        assert joints[name].find("param[@name='offset']") is None
+        assert joints[name].find("param[@name='homing_offset']") is None
+        assert joints[name].findtext("param[@name='p_coefficient']") == "32"
 
 
 def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> None:
@@ -131,12 +134,8 @@ def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> No
         "gripper",
     ]
     # Deliberately synthetic, nonuniform values: this file never opens a port.
-    fixture = {
-        "joints": {
-            name: {"id": i + 1, "offset": 2000 + 7 * i} for i, name in enumerate(names)
-        }
-    }
-    fixture["joints"]["wrist_roll"]["p_cofficient"] = 32
+    fixture = {"joints": {name: {"id": 11 + 3 * i} for i, name in enumerate(names)}}
+    fixture["joints"]["wrist_roll"]["p_coefficient"] = 32
     path = tmp_path / "test-only-calibration.yaml"
     path.write_text(yaml.safe_dump(fixture))
     robot = expand(
@@ -149,7 +148,11 @@ def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> No
     for joint in robot.findall("ros2_control/joint"):
         values = fixture["joints"][joint.get("name")]
         assert int(joint.findtext("param[@name='id']")) == values["id"]
-        assert int(joint.findtext("param[@name='offset']")) == values["offset"]
+        expected_p = values.get("p_coefficient")
+        assert joint.findtext("param[@name='p_coefficient']") == (
+            None if expected_p is None else str(expected_p)
+        )
+        assert joint.find("param[@name='offset']") is None
         assert [item.get("name") for item in joint.findall("state_interface")] == [
             "position",
             "velocity",
