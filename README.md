@@ -52,9 +52,8 @@ Both repositories are retained whole as HTTPS submodules under
 `src/external_dependencies`; gitlinks pin the exact commits. Do not replace
 them with selective source copies or update them implicitly during a build.
 
-- `PickNikRobotics/feetech_ros2_driver`, commit
-  `307a39ee9ecb268446db58bb98709ded1e6d2c70`, the head of fork PR #2
-  (`fm/feetech-fork-rebase-upstream`, targeting `picknik/so101`). It merges
+- `PickNikRobotics/feetech_ros2_driver`, branch `picknik/so101`, commit
+  `f6d716b5fe38ab5c731c8b19509cf61c5217684e`. It merges
   upstream `ros-physical-ai/feetech_ros2_driver` main
   `34ceab684c9e35bda67e985b3beebc61255267ac` into the fork and
   carries the PickNik torque lifecycle, status checks, bounded writes and
