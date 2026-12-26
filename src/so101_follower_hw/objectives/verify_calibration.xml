@@ -2,7 +2,7 @@
 <root BTCPP_format="4" main_tree_to_execute="Verify Calibration">
   <BehaviorTree
     ID="Verify Calibration"
-    _description="Hold the arm at URDF zero (every joint mid-travel; gripper NEAR-CLOSED) and run this to read each joint's Feetech `offset` error in servo ticks. The six numbers and the offset correction recipe are printed to the verify_calibration node's log (docker logs moveit_pro_&lt;instance&gt;-runtime-1 2&gt;&amp;1 | grep -A 7 'Verify Calibration:'), not to this Objective's log."
+    _description="Hold the arm at URDF zero (every joint mid-travel; gripper NEAR-CLOSED) and run this to read each joint's calibration error in servo ticks. The six numbers and the correction recipe are printed to the verify_calibration node's log (docker logs moveit_pro_&lt;instance&gt;-runtime-1 2&gt;&amp;1 | grep -A 7 'Verify Calibration:'), not to this Objective's log."
   >
     <Control ID="Sequence" name="root">
       <Action

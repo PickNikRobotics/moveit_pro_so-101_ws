@@ -34,7 +34,15 @@
         <joint name="${joint_name}">
           <xacro:if value="${backend == 'real'}">
             <param name="id">${calibration[joint_name]['id']}</param>
-            <param name="offset">${calibration[joint_name]['offset']}</param>
+            <xacro:if value="${'p_coefficient' in calibration[joint_name]}">
+              <param name="p_coefficient">${calibration[joint_name]['p_coefficient']}</param>
+            </xacro:if>
+            <xacro:if value="${'i_coefficient' in calibration[joint_name]}">
+              <param name="i_coefficient">${calibration[joint_name]['i_coefficient']}</param>
+            </xacro:if>
+            <xacro:if value="${'d_coefficient' in calibration[joint_name]}">
+              <param name="d_coefficient">${calibration[joint_name]['d_coefficient']}</param>
+            </xacro:if>
             <xacro:if value="${'p_cofficient' in calibration[joint_name]}">
               <param name="p_cofficient">${calibration[joint_name]['p_cofficient']}</param>
             </xacro:if>
@@ -43,6 +51,9 @@
             </xacro:if>
             <xacro:if value="${'d_cofficient' in calibration[joint_name]}">
               <param name="d_cofficient">${calibration[joint_name]['d_cofficient']}</param>
+            </xacro:if>
+            <xacro:if value="${'offset' in calibration[joint_name]}">
+              <param name="offset">${calibration[joint_name]['offset']}</param>
             </xacro:if>
           </xacro:if>
           <command_interface name="position">

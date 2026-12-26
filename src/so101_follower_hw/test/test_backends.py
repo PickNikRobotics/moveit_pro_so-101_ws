@@ -117,7 +117,10 @@ def test_hardware_default_calibration_expands_robot_description() -> None:
     assert set(joints) == set(expected_ids)
     for name, servo_id in expected_ids.items():
         assert joints[name].findtext("param[@name='id']") == str(servo_id)
-        assert joints[name].findtext("param[@name='offset']") == "2048"
+        # The driver ignores `offset`; homing lives in servo EEPROM.
+        assert joints[name].find("param[@name='offset']") is None
+        assert joints[name].find("param[@name='homing_offset']") is None
+        assert joints[name].findtext("param[@name='p_coefficient']") == "32"
 
 
 def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> None:
@@ -131,12 +134,8 @@ def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> No
         "gripper",
     ]
     # Deliberately synthetic, nonuniform values: this file never opens a port.
-    fixture = {
-        "joints": {
-            name: {"id": i + 1, "offset": 2000 + 7 * i} for i, name in enumerate(names)
-        }
-    }
-    fixture["joints"]["wrist_roll"]["p_cofficient"] = 32
+    fixture = {"joints": {name: {"id": 11 + 3 * i} for i, name in enumerate(names)}}
+    fixture["joints"]["wrist_roll"]["p_coefficient"] = 32
     path = tmp_path / "test-only-calibration.yaml"
     path.write_text(yaml.safe_dump(fixture))
     robot = expand(
@@ -149,8 +148,53 @@ def test_external_calibration_reaches_every_joint_without_effort(tmp_path) -> No
     for joint in robot.findall("ros2_control/joint"):
         values = fixture["joints"][joint.get("name")]
         assert int(joint.findtext("param[@name='id']")) == values["id"]
-        assert int(joint.findtext("param[@name='offset']")) == values["offset"]
+        expected_p = values.get("p_coefficient")
+        assert joint.findtext("param[@name='p_coefficient']") == (
+            None if expected_p is None else str(expected_p)
+        )
+        assert joint.find("param[@name='offset']") is None
         assert [item.get("name") for item in joint.findall("state_interface")] == [
             "position",
             "velocity",
         ]
+
+
+def test_legacy_override_keys_reach_driver_but_homing_offset_never_does(
+    tmp_path,
+) -> None:
+    """Legacy gain and offset keys reach the driver; homing_offset never does."""
+    names = [
+        "shoulder_pan",
+        "shoulder_lift",
+        "elbow_flex",
+        "wrist_flex",
+        "wrist_roll",
+        "gripper",
+    ]
+    # A pre-rebase override file, as the earlier README told operators to write.
+    fixture = {
+        "joints": {
+            name: {"id": i + 1, "offset": 2048, "homing_offset": 0}
+            for i, name in enumerate(names)
+        }
+    }
+    fixture["joints"]["shoulder_lift"]["p_cofficient"] = 32
+    fixture["joints"]["elbow_flex"]["i_cofficient"] = 1
+    fixture["joints"]["wrist_flex"]["d_cofficient"] = 2
+    path = tmp_path / "legacy-calibration.yaml"
+    path.write_text(yaml.safe_dump(fixture))
+    robot = expand(
+        "real", calibration_file=str(path), usb_port="/dev/test-only-unopened"
+    )
+    joints = {joint.get("name"): joint for joint in robot.findall("ros2_control/joint")}
+    assert set(joints) == set(names)
+    for name, joint in joints.items():
+        assert joint.findtext("param[@name='offset']") == "2048"
+        assert joint.find("param[@name='homing_offset']") is None
+        for key in ("p_cofficient", "i_cofficient", "d_cofficient"):
+            expected = fixture["joints"][name].get(key)
+            assert joint.findtext(f"param[@name='{key}']") == (
+                None if expected is None else str(expected)
+            )
+        for key in ("p_coefficient", "i_coefficient", "d_coefficient"):
+            assert joint.find(f"param[@name='{key}']") is None

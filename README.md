@@ -53,9 +53,11 @@ Both repositories are retained whole as HTTPS submodules under
 them with selective source copies or update them implicitly during a build.
 
 - `PickNikRobotics/feetech_ros2_driver`, branch `picknik/so101`, commit
-  `4b372ba7dc14a3d9120dea1f14fb1851c0a1203b` (based on upstream 0.2.2,
-  `e424839f0fb23cc0b0ade8d6e5ea166e30811356`). This carries the existing
-  PickNik torque lifecycle, status checks, bounded writes and EEPROM fixes.
+  `f6d716b5fe38ab5c731c8b19509cf61c5217684e`. It merges
+  upstream `ros-physical-ai/feetech_ros2_driver` main
+  `34ceab684c9e35bda67e985b3beebc61255267ac` into the fork and
+  carries the PickNik torque lifecycle, status checks, bounded writes and
+  read-before-write EEPROM settings.
 - `legalaspro/so101-ros-physical-ai`, commit
   `58318c905a2c61289fa907de85cb8473322fbe68`; only its unchanged
   `so101_description` package is built.
