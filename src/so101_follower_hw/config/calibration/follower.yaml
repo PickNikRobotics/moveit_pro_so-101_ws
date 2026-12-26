@@ -1,29 +1,25 @@
 # Stock SO-101 follower IDs after LeRobot EEPROM homing.
 # LeRobot calibration writes P=16; P=32 restores the STS3215 factory gain so a
-# loaded arm reaches its goal within tolerance. The key name matches the pinned
-# Feetech fork.
+# loaded arm reaches its goal within tolerance.
+# No homing_offset: the driver writes it to servo EEPROM, which would overwrite
+# the homing offset LeRobot calibration stored there. The driver centers every
+# joint at tick 2048 and no longer reads an `offset` key.
 joints:
   shoulder_pan:
     id: 1
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32
   shoulder_lift:
     id: 2
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32
   elbow_flex:
     id: 3
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32
   wrist_flex:
     id: 4
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32
   wrist_roll:
     id: 5
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32
   gripper:
     id: 6
-    offset: 2048
-    p_cofficient: 32
+    p_coefficient: 32

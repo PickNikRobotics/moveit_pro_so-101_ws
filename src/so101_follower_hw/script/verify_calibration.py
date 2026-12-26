@@ -28,19 +28,16 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-"""Report each joint's Feetech `offset` error, in servo ticks, at URDF zero.
+"""Report each joint's calibration error, in servo ticks, at URDF zero.
 
 Run after calibration with the arm held at its URDF-zero pose (every joint
 mid-travel; gripper NEAR-CLOSED, which is URDF zero for this gripper) - see the
 `Verify Calibration` Objective. feetech_ros2_driver reports position as
-``(tick - offset) * 2*pi/4096`` (``feetech_driver::to_radians`` applied after
-subtracting ``offset`` in ``read()``). Held at URDF zero, the reported angle
-*is* the offset error in radians, so converting it back to ticks
-(``* 4096/(2*pi)``) gives exactly how far each motor's ``offset`` in
-the selected calibration YAML is wrong - the same correction the
-hardware README's first-state step applies. The packaged stock default
-assumes LeRobot EEPROM homing; correct errors by re-homing or by applying
-the correction in an external override file, not the packaged file.
+``(tick - 2048) * 2*pi/4096``, where ``tick`` already includes the homing
+offset LeRobot calibration stored in servo EEPROM. Held at URDF zero, the
+reported angle *is* the calibration error in radians, so converting it back
+to ticks (``* 4096/(2*pi)``) gives how far each servo's EEPROM homing is off.
+Correct errors by re-homing with LeRobot.
 """
 
 import math
@@ -74,22 +71,20 @@ def order_like(names, positions):
 STS_TICKS_PER_REV = 4096
 
 CORRECTION_RECIPE = (
-    "With the packaged stock calibration, errors mean LeRobot EEPROM homing "
-    "was not applied correctly: re-home the arm, or use an external override "
-    "calibration YAML. In an external override: offset += error_ticks "
-    "(round to a whole tick). Raising offset lowers the reported angle."
+    "Errors mean LeRobot EEPROM homing was not applied correctly: re-home "
+    "the arm with LeRobot, then restart and recheck."
 )
 
 
 def ticks_error(position_rad):
-    """Servo ticks a joint's `offset` is wrong by, held at URDF zero."""
+    """Servo ticks a joint's EEPROM homing is off by, held at URDF zero."""
     return position_rad * STS_TICKS_PER_REV / (2.0 * math.pi)
 
 
 def format_report(names, positions_rad):
-    """One line per joint (reported angle and offset error), plus the recipe."""
+    """One line per joint (reported angle and calibration error), plus the recipe."""
     lines = [
-        f"{name}: reported {position:+.4f} rad, offset error {ticks_error(position):+.1f} ticks"
+        f"{name}: reported {position:+.4f} rad, calibration error {ticks_error(position):+.1f} ticks"
         for name, position in zip(names, positions_rad)
     ]
     lines.append(CORRECTION_RECIPE)
@@ -97,7 +92,7 @@ def format_report(names, positions_rad):
 
 
 class VerifyCalibration(Node):
-    """Report per-joint offset error while the arm is held at URDF zero."""
+    """Report per-joint calibration error while the arm is held at URDF zero."""
 
     def __init__(self):
         super().__init__("verify_calibration")
